@@ -13,6 +13,8 @@ async function bootstrap(){
     }),
   );
 
+app.enableCors();
+
   const config = new DocumentBuilder()
     .setTitle('API de Cursos')
     .setDescription('CRUD de Cursos con NestJS y TypeScript')

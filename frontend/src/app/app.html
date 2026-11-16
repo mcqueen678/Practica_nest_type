@@ -1,0 +1,133 @@
+<div class="min-h-screen bg-slate-100 pb-12">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-700 to-cyan-600 text-white pt-8 pb-14 px-6 shadow-md">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold m-0">Gestión de Cursos</h1>
+        <p class="text-blue-100 text-sm m-0">NestJS + PostgreSQL + Angular</p>
+      </div>
+      <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">API Activa</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 -mt-8 space-y-6">
+
+    <!-- Métricas -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <span class="text-xs text-slate-500 font-semibold">TOTAL</span>
+        <p class="text-2xl font-bold text-slate-800 m-0">{{ totalCursos() }}</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <span class="text-xs text-slate-500 font-semibold">ACTIVOS</span>
+        <p class="text-2xl font-bold text-emerald-600 m-0">{{ activos() }}</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <span class="text-xs text-slate-500 font-semibold">INACTIVOS</span>
+        <p class="text-2xl font-bold text-rose-600 m-0">{{ inactivos() }}</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <span class="text-xs text-slate-500 font-semibold">CRÉDITOS</span>
+        <p class="text-2xl font-bold text-amber-600 m-0">{{ creditos() }}</p>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <h2 class="text-base font-bold text-slate-700 mt-0 mb-4">
+        {{ editId ? 'Editar Curso' : 'Nuevo Curso' }}
+      </h2>
+
+      <form (ngSubmit)="guardar()" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <mat-form-field appearance="outline" class="sm:col-span-3">
+          <mat-label>Código</mat-label>
+          <input matInput [(ngModel)]="form.codigo" name="codigo" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="sm:col-span-5">
+          <mat-label>Título</mat-label>
+          <input matInput [(ngModel)]="form.titulo" name="titulo" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="sm:col-span-2">
+          <mat-label>Créditos</mat-label>
+          <input matInput type="number" min="1" [(ngModel)]="form.creditos" name="creditos" required>
+        </mat-form-field>
+
+        <div class="sm:col-span-2 flex justify-center">
+          <mat-checkbox [(ngModel)]="form.activo" name="activo" color="primary">Activo</mat-checkbox>
+        </div>
+
+        <div class="sm:col-span-12 flex justify-end gap-2">
+          @if (editId) {
+            <button mat-stroked-button type="button" (click)="reset()">Cancelar</button>
+          }
+          <button mat-raised-button color="primary" type="submit">
+            {{ editId ? 'Actualizar' : 'Agregar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tabla y Filtros -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+        <input
+          type="text"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Buscar curso..."
+          class="px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg w-60 focus:outline-none focus:border-indigo-500"
+        />
+
+        <div class="flex gap-1 bg-slate-200 p-1 rounded-lg text-xs font-semibold">
+          <button type="button" (click)="filtro.set('todos')"
+            [class]="filtro() === 'todos' ? 'bg-white text-indigo-700 px-3 py-1 rounded shadow-xs' : 'px-3 py-1 text-slate-600'">Todos</button>
+          <button type="button" (click)="filtro.set('activos')"
+            [class]="filtro() === 'activos' ? 'bg-white text-emerald-700 px-3 py-1 rounded shadow-xs' : 'px-3 py-1 text-slate-600'">Activos</button>
+          <button type="button" (click)="filtro.set('inactivos')"
+            [class]="filtro() === 'inactivos' ? 'bg-white text-rose-700 px-3 py-1 rounded shadow-xs' : 'px-3 py-1 text-slate-600'">Inactivos</button>
+        </div>
+      </div>
+
+      <table mat-table [dataSource]="cursosFiltrados()" class="w-full">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let c" class="font-mono font-semibold text-indigo-700">{{ c.codigo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="titulo">
+          <th mat-header-cell *matHeaderCellDef>Título</th>
+          <td mat-cell *matCellDef="let c">{{ c.titulo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="creditos">
+          <th mat-header-cell *matHeaderCellDef>Créditos</th>
+          <td mat-cell *matCellDef="let c">{{ c.creditos }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let c">
+            <span [class]="c.activo ? 'bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-xs font-semibold' : 'bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-xs font-semibold'">
+              {{ c.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+          <td mat-cell *matCellDef="let c" class="text-right">
+            <button mat-icon-button color="primary" (click)="editar(c)"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button color="warn" (click)="eliminar(c)"><mat-icon>delete</mat-icon></button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;" class="hover:bg-slate-50"></tr>
+      </table>
+    </section>
+
+  </main>
+</div>
