@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Curso, Cursos } from './services/cursos';
+import { BackendInfo, Curso, Cursos } from './services/cursos';
 
 @Component({
   selector: 'app-root',
@@ -44,9 +44,15 @@ export class App implements OnInit {
   form: Curso = { titulo: '', codigo: '', creditos: 1, activo: true };
   editId: string | null = null;
 
-  constructor(private api: Cursos, private snack: MatSnackBar) {}
+  constructor(public api: Cursos, private snack: MatSnackBar) {}
 
   ngOnInit(): void {
+    this.cargar();
+  }
+
+  cambiarBackend(backend: BackendInfo): void {
+    this.api.seleccionarBackend(backend);
+    this.snack.open(`Conectado a ${backend.nombre} (Puerto ${backend.puerto})`, 'OK', { duration: 2000 });
     this.cargar();
   }
 
@@ -61,7 +67,8 @@ export class App implements OnInit {
       : this.api.crearCursos(body);
 
     req$.subscribe(() => {
-      this.snack.open(this.editId ? 'Curso actualizado' : 'Curso agregado', 'OK', { duration: 2500 });
+      const fw = this.api.backendActual().nombre;
+      this.snack.open(this.editId ? `Curso actualizado en ${fw}` : `Curso agregado en ${fw}`, 'OK', { duration: 2500 });
       this.reset();
       this.cargar();
     });
@@ -75,7 +82,8 @@ export class App implements OnInit {
   eliminar(curso: Curso): void {
     if (!curso.id || !confirm(`¿Eliminar "${curso.titulo}"?`)) return;
     this.api.eliminarCurso(curso.id).subscribe(() => {
-      this.snack.open('Curso eliminado', 'OK', { duration: 2500 });
+      const fw = this.api.backendActual().nombre;
+      this.snack.open(`Curso eliminado en ${fw}`, 'OK', { duration: 2500 });
       this.cargar();
     });
   }

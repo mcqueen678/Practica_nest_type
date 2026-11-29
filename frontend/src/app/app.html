@@ -2,12 +2,40 @@
 
   <!-- Header -->
   <header class="bg-gradient-to-r from-indigo-700 to-cyan-600 text-white pt-8 pb-14 px-6 shadow-md">
-    <div class="max-w-5xl mx-auto flex justify-between items-center">
+    <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-4">
       <div>
         <h1 class="text-2xl font-bold m-0">Gestión de Cursos</h1>
-        <p class="text-blue-100 text-sm m-0">NestJS + PostgreSQL + Angular</p>
+        <p class="text-blue-100 text-sm m-0">
+          {{ api.backendActual().nombre }} (Puerto {{ api.backendActual().puerto }}) + PostgreSQL + Angular
+        </p>
       </div>
-      <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">API Activa</span>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Selector de Frameworks -->
+        <div class="flex bg-black/20 p-1 rounded-xl border border-white/15">
+          @for (b of api.backends; track b.puerto) {
+            <button
+              type="button"
+              (click)="cambiarBackend(b)"
+              [class]="api.backendActual().puerto === b.puerto
+                ? 'bg-white text-indigo-800 px-3 py-1 rounded-lg text-xs font-bold shadow transition cursor-pointer'
+                : 'text-white/85 hover:text-white px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer'">
+              {{ b.nombre }} :{{ b.puerto }}
+            </button>
+          }
+        </div>
+
+        <!-- Estado y Latencia -->
+        <span class="bg-white/20 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+          API Activa
+          @if (api.tiempoRespuestaMs() !== null) {
+            <span class="bg-black/25 px-1.5 py-0.5 rounded text-[11px] font-mono">
+              {{ api.tiempoRespuestaMs() }} ms
+            </span>
+          }
+        </span>
+      </div>
     </div>
   </header>
 
